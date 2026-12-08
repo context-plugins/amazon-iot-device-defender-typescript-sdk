@@ -1,0 +1,25 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import {
+  cannedAccessControlListVariantYqpsasSchema,
+  type CannedAccessControlListVariantYqpsas,
+} from "./canned-access-control-list-variant-yqpsas.js";
+
+export type S3 = {
+  roleArn: string;
+  bucketName: string;
+  key: string;
+  cannedAcl?: CannedAccessControlListVariantYqpsas;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const s3Schema: Schema<S3> = s.object<S3>(
+  {
+    roleArn: s.string(),
+    bucketName: s.string(),
+    key: s.string(),
+    cannedAcl: s.optional(s.lazy(() => cannedAccessControlListVariantYqpsasSchema)),
+  },
+  { additionalProperties: s.json() },
+);

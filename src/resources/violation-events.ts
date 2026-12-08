@@ -1,0 +1,165 @@
+import type { AuthSchemes } from "../auth-schemes.js";
+import { ApiError, type Declared, type Undeclared } from "../core/api-error.js";
+import type { ApiPromise } from "../core/api-promise.js";
+import type { RequestOptions } from "../core/api-request.js";
+import type { RawClient } from "../core/raw-client.js";
+import type { ErrorDecoders } from "../core/response-decoder.js";
+import * as s from "../core/validation/index.js";
+import type { Schema } from "../core/validation/schema.js";
+import { behaviorCriteriaTypeSchema, type BehaviorCriteriaType } from "../models/behavior-criteria-type.js";
+import {
+  listViolationEventsResponseInternalSchema,
+  type ListViolationEventsResponse,
+} from "../models/list-violation-events-response.js";
+import { verificationStateSchema, type VerificationState } from "../models/verification-state.js";
+import type { Servers } from "../servers.js";
+
+export class ViolationEvents {
+  readonly #rawClient: RawClient;
+  readonly #servers: Servers;
+  readonly #auth: AuthSchemes;
+
+  constructor(rawClient: RawClient, servers: Servers, auth: AuthSchemes) {
+    this.#rawClient = rawClient;
+    this.#servers = servers;
+    this.#auth = auth;
+  }
+
+  /**
+   * Amazon IoT Device Defender List Violation Events
+   *
+   * @remarks
+   * Lists the Device Defender security profile violations discovered during the given time period.
+   * You can use filters to limit the results to those alerts issued for a particular security
+   * profile, behavior, or thing (device).
+   *
+   * Requires permission to access the ListViolationEvents action.
+   *
+   * @returns Success
+   *
+   * @throws {@link ViolationEvents.ListViolationEventsError} when the API answers with an error
+   * status — narrow on `err.payload.kind`
+   *
+   * @throws {@link AmazonIotDeviceDefenderError} when no usable response was produced: a connection
+   * failure, a timeout, a body that would not decode, a value that would not encode, or a
+   * credential that could not be obtained
+   */
+  listViolationEvents(
+    request: ViolationEvents.ListViolationEventsRequest,
+    options?: RequestOptions,
+  ): ApiPromise<ListViolationEventsResponse, ViolationEvents.ListViolationEventsError> {
+    return this.#rawClient.execute(
+      {
+        method: "GET",
+        urlTemplate: this.#servers.default("/violation-events#startTime&endTime"),
+        auth: this.#auth.hmac,
+        pathParams: [],
+        query: [
+          { name: "startTime", value: request.startTime, schema: s.dateTime() },
+          { name: "endTime", value: request.endTime, schema: s.dateTime() },
+          { name: "thingName", value: request.thingName, schema: s.optional(s.string()) },
+          { name: "securityProfileName", value: request.securityProfileName, schema: s.optional(s.string()) },
+          {
+            name: "behaviorCriteriaType",
+            value: request.behaviorCriteriaType,
+            schema: s.optional(s.lazy(() => behaviorCriteriaTypeSchema)),
+          },
+          {
+            name: "listSuppressedAlerts",
+            value: request.listSuppressedAlerts,
+            schema: s.optional(s.boolean()),
+          },
+          {
+            name: "verificationState",
+            value: request.verificationState,
+            schema: s.optional(s.lazy(() => verificationStateSchema)),
+          },
+          { name: "nextToken", value: request.nextToken, schema: s.optional(s.string()) },
+          { name: "maxResults", value: request.maxResults, schema: s.optional(s.int()) },
+        ],
+        headers: [
+          { name: "X-Amz-Content-Sha256", value: request.xAmzContentSha256, schema: s.optional(s.string()) },
+          { name: "X-Amz-Date", value: request.xAmzDate, schema: s.optional(s.string()) },
+          { name: "X-Amz-Algorithm", value: request.xAmzAlgorithm, schema: s.optional(s.string()) },
+          { name: "X-Amz-Credential", value: request.xAmzCredential, schema: s.optional(s.string()) },
+          { name: "X-Amz-Security-Token", value: request.xAmzSecurityToken, schema: s.optional(s.string()) },
+          { name: "X-Amz-Signature", value: request.xAmzSignature, schema: s.optional(s.string()) },
+          { name: "X-Amz-SignedHeaders", value: request.xAmzSignedHeaders, schema: s.optional(s.string()) },
+        ],
+        body: { kind: "empty" },
+      },
+      {
+        success: { kind: "json", schema: listViolationEventsResponseInternalSchema },
+        errorFactory: ViolationEvents.ListViolationEventsError,
+      },
+      options,
+    );
+  }
+}
+
+export namespace ViolationEvents {
+  export type ListViolationEventsRequest = {
+    /** The start time for the alerts to be listed. */
+    startTime: Date;
+    /** The end time for the alerts to be listed. */
+    endTime: Date;
+    /** A filter to limit results to those alerts caused by the specified thing. */
+    thingName?: string;
+    /** A filter to limit results to those alerts generated by the specified security profile. */
+    securityProfileName?: string;
+    /** The criteria for a behavior. */
+    behaviorCriteriaType?: BehaviorCriteriaType;
+    /** A list of all suppressed alerts. */
+    listSuppressedAlerts?: boolean;
+    /** The verification state of the violation (detect alarm). */
+    verificationState?: VerificationState;
+    /** The token for the next set of results. */
+    nextToken?: string;
+    /** The maximum number of results to return at one time. */
+    maxResults?: number;
+    xAmzContentSha256?: string;
+    xAmzDate?: string;
+    xAmzAlgorithm?: string;
+    xAmzCredential?: string;
+    xAmzSecurityToken?: string;
+    xAmzSignature?: string;
+    xAmzSignedHeaders?: string;
+  };
+
+  export const listViolationEventsRequestSchema: Schema<ListViolationEventsRequest> = s.lazySchema(() =>
+    s.object<ListViolationEventsRequest>({
+      startTime: s.dateTime(),
+      endTime: s.dateTime(),
+      thingName: s.optional(s.string().check(s.minLength(1), s.maxLength(128))),
+      securityProfileName: s.optional(
+        s.string().check(s.minLength(1), s.maxLength(128), s.pattern("[a-zA-Z0-9:_-]+")),
+      ),
+      behaviorCriteriaType: s.optional(s.lazy(() => behaviorCriteriaTypeSchema)),
+      listSuppressedAlerts: s.optional(s.boolean()),
+      verificationState: s.optional(s.lazy(() => verificationStateSchema)),
+      nextToken: s.optional(s.string()),
+      maxResults: s.optional(s.int().check(s.gte(1), s.lte(250))),
+      xAmzContentSha256: s.optional(s.string()),
+      xAmzDate: s.optional(s.string()),
+      xAmzAlgorithm: s.optional(s.string()),
+      xAmzCredential: s.optional(s.string()),
+      xAmzSecurityToken: s.optional(s.string()),
+      xAmzSignature: s.optional(s.string()),
+      xAmzSignedHeaders: s.optional(s.string()),
+    }),
+  );
+
+  export class ListViolationEventsError extends ApiError {
+    declare readonly payload:
+      | Declared<"error480", unknown>
+      | Declared<"error481", unknown>
+      | Declared<"error482", unknown>
+      | Undeclared;
+
+    static readonly errors: ErrorDecoders<ListViolationEventsError> = [
+      { on: 480, kind: "error480", decode: { kind: "json", schema: s.unknown() } },
+      { on: 481, kind: "error481", decode: { kind: "json", schema: s.unknown() } },
+      { on: 482, kind: "error482", decode: { kind: "json", schema: s.unknown() } },
+    ];
+  }
+}

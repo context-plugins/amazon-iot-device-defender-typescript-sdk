@@ -1,0 +1,33 @@
+<!-- Generated file — do not edit; regenerated with the SDK. -->
+
+# AcceptCertificateTransfer — operations
+
+Accessor: `client.acceptCertificateTransfer` · Source: `src/resources/accept-certificate-transfer.ts` · 1 operation · Request and error types: namespace `AcceptCertificateTransfer`
+
+**Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `amazon-iot-device-defender`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
+
+### acceptCertificateTransfer
+
+- **Signature**: `acceptCertificateTransfer(request: AcceptCertificateTransfer.AcceptCertificateTransferRequest, options?: RequestOptions): ApiPromise<undefined, AcceptCertificateTransfer.AcceptCertificateTransferError>`
+- **Wire**: `PATCH /accept-certificate-transfer/{certificateId}`
+- **Auth**: `hmac`
+- **Request body**: none — no `Content-Type` header is sent
+- **SDK-sent**: `header Idempotency-Key` (minted per call)
+- **Returns**: `undefined` — the operation resolves to nothing
+- **Error**: `AmazonIotDeviceDefenderError` with `kind: "api"`, an instance of `AcceptCertificateTransfer.AcceptCertificateTransferError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error arms**: `"error480"` [480] `unknown` · `"error481"` [481] `unknown` · `"error482"` [482] `unknown` · `"error483"` [483] `unknown` · `"error484"` [484] `unknown` · `"error485"` [485] `unknown` · `"error486"` [486] `unknown` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+
+**Fields** — `AcceptCertificateTransfer.AcceptCertificateTransferRequest` (9):
+
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `certificateId` | `path` | — | `string` | yes |
+| `setAsActive` | `query` | — | `boolean` | no |
+| `xAmzContentSha256` | `header` | `X-Amz-Content-Sha256` | `string` | no |
+| `xAmzDate` | `header` | `X-Amz-Date` | `string` | no |
+| `xAmzAlgorithm` | `header` | `X-Amz-Algorithm` | `string` | no |
+| `xAmzCredential` | `header` | `X-Amz-Credential` | `string` | no |
+| `xAmzSecurityToken` | `header` | `X-Amz-Security-Token` | `string` | no |
+| `xAmzSignature` | `header` | `X-Amz-Signature` | `string` | no |
+| `xAmzSignedHeaders` | `header` | `X-Amz-SignedHeaders` | `string` | no |
+
